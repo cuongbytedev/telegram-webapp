@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Thêm tài khoản Veso247</title>
+        <script src="https://telegram.org/js/telegram-web-app.js"></script>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+                padding: 20px;
+                margin: 0;
+                background-color: var(--tg-theme-bg-color, #fff);
+                color: var(--tg-theme-text-color, #000);
+                min-height: 100vh;
+            }
+            h3 {
+                margin-top: 0;
+                color: var(--tg-theme-text-color, #000);
+            }
+            .subtitle {
+                font-size: 14px;
+                color: var(--tg-theme-hint-color, #999);
+                margin-bottom: 20px;
+            }
+            .form-group {
+                margin-bottom: 16px;
+            }
+            label {
+                display: block;
+                margin-bottom: 6px;
+                font-weight: 500;
+                font-size: 14px;
+            }
+            input {
+                width: 100%;
+                padding: 12px;
+                border: 1px solid var(--tg-theme-hint-color, #ccc);
+                border-radius: 10px;
+                background-color: var(--tg-theme-secondary-bg-color, #f5f5f5);
+                color: var(--tg-theme-text-color, #000);
+                font-size: 16px;
+                outline: none;
+                transition: border-color 0.2s;
+            }
+            input:focus {
+                border-color: var(--tg-theme-button-color, #007aff);
+            }
+            input::placeholder {
+                color: var(--tg-theme-hint-color, #999);
+            }
+            .error {
+                color: #ff3b30;
+                margin-top: 8px;
+                font-size: 13px;
+                display: none;
+            }
+            .info-box {
+                background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
+                border-radius: 10px;
+                padding: 12px;
+                margin-top: 20px;
+                font-size: 13px;
+                color: var(--tg-theme-hint-color, #666);
+            }
+            .info-box strong {
+                color: var(--tg-theme-text-color, #000);
+            }
+        </style>
+    </head>
+    <body>
+        <h3>🔐 Đăng nhập Veso247</h3>
+        <p class="subtitle">Nhập số điện thoại và mật khẩu tài khoản Veso247 của bạn để liên kết với bot.</p>
+
+        <div class="form-group">
+            <label>Số điện thoại</label>
+            <input type="tel" id="phone" placeholder="09xxxxxxxxx" autocomplete="tel" />
+        </div>
+
+        <div class="form-group">
+            <label>Mật khẩu</label>
+            <input type="password" id="password" placeholder="Nhập mật khẩu" autocomplete="current-password" />
+        </div>
+
+        <p id="error-msg" class="error"></p>
+
+        <div class="info-box">
+            <strong>🔒 Bảo mật:</strong> Thông tin của bạn được mã hóa và gửi trực tiếp qua Telegram. Không ai có thể xem được trong lịch sử
+            chat.
+        </div>
+
+        <script>
+            // Initialize Telegram Web App
+            const tg = window.Telegram.WebApp;
+            tg.expand();
+            tg.ready();
+
+            // Configure Main Button
+            const mainBtn = tg.MainButton;
+            mainBtn.setText('LIÊN KẾT TÀI KHOẢN');
+            mainBtn.color = tg.themeParams.button_color || '#007aff';
+            mainBtn.textColor = tg.themeParams.button_text_color || '#ffffff';
+            mainBtn.show();
+
+            // Handle form submission
+            mainBtn.onClick(() => {
+                const phone = document.getElementById('phone').value.trim();
+                const password = document.getElementById('password').value;
+                const errorEl = document.getElementById('error-msg');
+
+                // Validate
+                if (!phone) {
+                    errorEl.textContent = 'Vui lòng nhập số điện thoại';
+                    errorEl.style.display = 'block';
+                    tg.HapticFeedback.notificationOccurred('error');
+                    return;
+                }
+
+                if (!password) {
+                    errorEl.textContent = 'Vui lòng nhập mật khẩu';
+                    errorEl.style.display = 'block';
+                    tg.HapticFeedback.notificationOccurred('error');
+                    return;
+                }
+
+                // Phone validation (Vietnamese format)
+                if (!/^(0|\+84|84)?[0-9]{9,10}$/.test(phone.replace(/\s/g, ''))) {
+                    errorEl.textContent = 'Số điện thoại không hợp lệ';
+                    errorEl.style.display = 'block';
+                    tg.HapticFeedback.notificationOccurred('error');
+                    return;
+                }
+
+                errorEl.style.display = 'none';
+
+                // Prepare data payload
+                const data = {
+                    action: 'add_account',
+                    phone: phone.replace(/\s/g, ''),
+                    password: password,
+                };
+
+                // Send data to bot via Telegram
+                // This closes the Web App and sends a service message to the bot
+                tg.sendData(JSON.stringify(data));
+            });
+
+            // Enable haptic feedback on input focus
+            document.querySelectorAll('input').forEach((input) => {
+                input.addEventListener('focus', () => {
+                    tg.HapticFeedback.selectionChanged();
+                });
+            });
+        </script>
+    </body>
+</html>
